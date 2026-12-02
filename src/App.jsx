@@ -3,10 +3,11 @@ import { act1, act2, act3 } from './data/gameData'
 import './App.css'
 
 const ACTS = {
-  1: { name: '4 Squares', rounds: act1 },
-  2: { name: 'Group Photo', rounds: act2 },
-  3: { name: 'Who Wrote It', rounds: act3 },
+  1: { name: '4 Clues, 1 Friend', rounds: act1 },
+  2: { name: 'Era Guess', rounds: act2 },
+  3: { name: 'Who Said It?', rounds: act3 },
 }
+const ROUND_SYMBOLS = ['🎄', '🌴', '⭐', '🎁']
 
 const load = (key, fallback) => {
   try {
@@ -17,15 +18,15 @@ const load = (key, fallback) => {
 }
 
 function Media({ src }) {
-  const [broken, setBroken] = useState(false)
+  const [failedSrc, setFailedSrc] = useState(null)
   const isImg = /\.(jpe?g|png|webp|gif)$/i.test(src || '')
-  if (!isImg || broken)
+  if (!isImg || failedSrc === src)
     return <span className="placeholder">{src || 'No image'}</span>
   return (
     <img
       src={`${import.meta.env.BASE_URL}${src}`}
       alt=""
-      onError={() => setBroken(true)}
+      onError={() => setFailedSrc(src)}
     />
   )
 }
@@ -183,15 +184,21 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="round">
-          Round {round + 1} of {rounds.length}
-        </div>
+        {act === 1 ? (
+          <div className="round symbol" key={round}>
+            {ROUND_SYMBOLS[round % ROUND_SYMBOLS.length]}
+          </div>
+        ) : (
+          <div className="round">
+            Round {round + 1} of {rounds.length}
+          </div>
+        )}
       </header>
 
       <main>
         <section className="stage">
           {act === 1 ? (
-            <div className="grid">
+            <div className="grid" key={`${act}-${round}`}>
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className={`card ${i < revealed ? 'open' : ''}`}>
                   <div className="face back">{i + 1}</div>
