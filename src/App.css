@@ -5,12 +5,15 @@
   --card: #351b5e;
   --panel: rgba(36, 20, 72, 0.78);
   --red: #e63950;
+  --red-hover: #ff5068;
   --green: #2fbf8f;
   --gold: #ffd27a;
   --pink: #ff7aa8;
   --text: #fff6ea;
   --line: rgba(255, 255, 255, 0.14);
 }
+
+/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
 }
@@ -66,14 +69,6 @@ body::before {
   filter: drop-shadow(0 0 6px rgba(255, 210, 122, 0.8));
   animation: twinkle 2.6s ease-in-out infinite alternate;
 }
-@keyframes twinkle {
-  from {
-    opacity: 0.75;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 /* Palm tree behind everything */
 .palm {
@@ -89,12 +84,8 @@ body::before {
 .palm .lights {
   filter: drop-shadow(0 0 5px #ffd27a);
 }
-.app > :not(.palm) {
-  position: relative;
-  z-index: 1;
-}
 
-/* Buttons */
+/* ---------- Buttons ---------- */
 button {
   font: inherit;
   font-weight: 700;
@@ -122,7 +113,21 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
-/* Layout: one screen, no scrolling */
+/* Red "main" buttons (Show answer, Add) */
+.controls .main,
+.addrow .main {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.controls .main:hover:not(:disabled),
+.addrow .main:hover:not(:disabled) {
+  background: var(--red-hover);
+  border-color: var(--red-hover);
+  color: #fff;
+}
+
+/* ---------- Layout: one screen, no scrolling ---------- */
 .app {
   height: 100vh;
   display: flex;
@@ -130,16 +135,23 @@ button:focus-visible,
   padding: 2rem 1.6rem 1.1rem;
   gap: 1rem;
 }
+.app > :not(.palm):not(.awards) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header stays on one line so the page never grows taller */
 header {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 0.8rem;
   flex: none;
 }
 h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  white-space: nowrap;
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
   color: var(--gold);
   text-shadow:
     0 0 18px rgba(255, 210, 122, 0.55),
@@ -147,9 +159,15 @@ h1 {
 }
 nav {
   display: flex;
-  gap: 0.5rem;
   flex: 1;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+nav button {
+  white-space: nowrap;
+  padding: 0.35rem 0.7rem;
+  font-size: clamp(0.75rem, 1.05vw, 1rem);
 }
 nav .on {
   background: var(--red);
@@ -157,9 +175,15 @@ nav .on {
   color: #fff;
 }
 .round {
-  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  white-space: nowrap;
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
   font-weight: 700;
   color: var(--gold);
+}
+.symbol {
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  line-height: 1;
+  animation: pop 0.4s ease-out;
 }
 
 main {
@@ -167,19 +191,28 @@ main {
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(430px, 34vw, 560px);
+  grid-template-rows: minmax(0, 1fr);
   gap: 1.4rem;
 }
+
+/* The stage measures itself, so the grid and text can scale to it */
 .stage {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.9rem;
+  container-type: size;
 }
 
-/* The four squares: flat, all one colour */
+/* ---------- Act 1: the four squares ---------- */
 .grid {
+  --max-ratio: 1.7778; /* widest the grid can be compared to its height */
   flex: 1;
   min-height: 0;
+  align-self: center;
+  width: 100%;
+  max-width: calc((100cqh - 10rem) * var(--max-ratio));
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -204,7 +237,7 @@ main {
 .back {
   background: var(--card);
   color: var(--gold);
-  font-size: clamp(3rem, 10vh, 6.5rem);
+  font-size: clamp(3rem, 8cqw, 6.5rem);
   font-weight: 700;
   border: 2px solid var(--line);
 }
@@ -212,7 +245,7 @@ main {
   background: #fffaf2;
   color: var(--dusk);
   transform: rotateY(180deg);
-  font-size: clamp(1.2rem, 3vh, 2rem);
+  font-size: clamp(1.2rem, 2.4cqw, 2rem);
   font-weight: 700;
   text-align: center;
   padding: 1rem;
@@ -229,8 +262,9 @@ main {
   object-fit: cover;
 }
 
-/* Photo / screenshot rounds */
+/* ---------- Acts 2 and 3: photo / screenshot ---------- */
 .photo {
+  position: relative;
   flex: 1;
   min-height: 0;
   background: var(--panel);
@@ -241,9 +275,12 @@ main {
   justify-content: center;
   overflow: hidden;
 }
+/* Image fills the available space instead of pushing the layout */
 .photo img {
-  max-width: 100%;
-  max-height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .placeholder {
@@ -253,7 +290,7 @@ main {
   font-size: 2rem;
 }
 
-/* Answer bar and controls */
+/* ---------- Answer bar and controls ---------- */
 .answerbar {
   flex: none;
   min-height: 3.4rem;
@@ -263,37 +300,35 @@ main {
   background: var(--panel);
   backdrop-filter: blur(6px);
   border-radius: 14px;
-  padding: 0.4rem;
+  padding: 0.4rem 0.8rem;
 }
 .answer {
-  font-size: clamp(1.6rem, 4vh, 2.6rem);
+  font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+  line-height: 1.15;
+  text-align: center;
   font-weight: 700;
   color: var(--gold);
   text-shadow: 0 0 14px rgba(255, 210, 122, 0.45);
 }
 .hint {
-  font-size: clamp(1rem, 2.4vh, 1.3rem);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  text-align: center;
   opacity: 0.85;
 }
 .controls {
   flex: none;
   display: flex;
-  gap: 0.7rem;
+  gap: 0.5rem;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
-.controls .main {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-}
-.controls .main:hover:not(:disabled) {
-  background: #ff5068;
-  border-color: #ff5068;
-  color: #fff;
+.controls button {
+  white-space: nowrap;
+  padding: 0.4rem 0.8rem;
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
 }
 
-/* Scoreboard */
+/* ---------- Scoreboard ---------- */
 .scoreboard {
   min-height: 0;
   overflow-y: auto;
@@ -316,6 +351,17 @@ main {
   color: var(--green);
   font-size: 0.8rem;
   font-weight: 500;
+}
+.addrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+.empty {
+  margin: 0.4rem 0 0.8rem;
+  opacity: 0.7;
+  font-size: 0.95rem;
 }
 .row {
   display: grid;
@@ -369,56 +415,99 @@ main {
   font-size: 0.85rem;
 }
 
-/* Small screens: stack and allow scrolling */
-@media (max-width: 1000px) {
-  body {
-    overflow: auto;
-  }
-  .app {
-    height: auto;
-  }
-  main {
-    grid-template-columns: 1fr;
-  }
-  .grid,
-  .photo {
-    flex: none;
-    aspect-ratio: 16/9;
-  }
+/* ---------- Awards screen ---------- */
+.awards {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: linear-gradient(180deg, #2b1b5af2, #6a2f7ef2 50%, #d9507af2);
+  backdrop-filter: blur(8px);
 }
-@media (prefers-reduced-motion: reduce) {
-  .face {
-    transition: none;
+.awards h2 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--gold);
+  text-shadow:
+    0 0 18px rgba(255, 210, 122, 0.55),
+    3px 3px 0 var(--red);
+}
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem;
+  width: min(1000px, 100%);
+}
+.step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.step .who {
+  min-height: 2.4em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: clamp(1.3rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.step .pts {
+  min-height: 1.4em;
+  margin-top: 0.5rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  line-height: 1.2;
+  color: var(--gold);
+}
+.step .block {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-radius: 14px 14px 0 0;
+  background: var(--card);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 27px; /* change this number to move the medal up/down */
+  font-size: clamp(2rem, 6vw, 4rem);
+}
+.p1 .block {
+  height: 30vh;
+}
+.p2 .block {
+  height: 22vh;
+}
+.p3 .block {
+  height: 15vh;
+}
+.step.show .who,
+.step.show .pts {
+  animation: awardpop 0.5s ease-out;
+}
+.awardbtns {
+  display: flex;
+  gap: 0.8rem;
+}
+
+/* ---------- Animations ---------- */
+@keyframes twinkle {
+  from {
+    opacity: 0.75;
   }
-  body::before {
-    animation: none;
+  to {
+    opacity: 1;
   }
-}
-.addrow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.45rem;
-  margin-bottom: 0.8rem;
-}
-.addrow .main {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-}
-.addrow .main:hover:not(:disabled) {
-  background: #ff5068;
-  border-color: #ff5068;
-  color: #fff;
-}
-.empty {
-  margin: 0.4rem 0 0.8rem;
-  opacity: 0.7;
-  font-size: 0.95rem;
-}
-.symbol {
-  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
-  line-height: 1;
-  animation: pop 0.4s ease-out;
 }
 @keyframes pop {
   from {
@@ -430,8 +519,57 @@ main {
     opacity: 1;
   }
 }
+@keyframes awardpop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .symbol {
+  .face {
+    transition: none;
+  }
+  body::before,
+  .symbol,
+  .step.show .who,
+  .step.show .pts {
     animation: none;
+  }
+}
+
+/* ---------- Screen sizes ---------- */
+@media (min-width: 1001px) {
+  html {
+    overflow: hidden; /* stops a stray white strip at the top */
+  }
+}
+/* Small screens: stack everything and allow scrolling */
+@media (max-width: 1000px) {
+  body {
+    overflow: auto;
+  }
+  .app {
+    height: auto;
+  }
+  header,
+  nav {
+    flex-wrap: wrap;
+  }
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .stage {
+    container-type: normal;
+  }
+  .grid,
+  .photo {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16/9;
   }
 }

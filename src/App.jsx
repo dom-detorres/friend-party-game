@@ -4,11 +4,11 @@ import './App.css'
 
 const ACTS = {
   1: { name: '4 Clues, 1 Friend', rounds: act1 },
-  2: { name: 'Era Guess', rounds: act2 },
+  2: { name: 'Year Guess', rounds: act2 },
   3: { name: 'Who Said It?', rounds: act3 },
 }
 const ROUND_SYMBOLS = ['🎄', '🌴', '⭐', '🎁']
-
+const REVEAL_MS = 500 // pause between each place (1000 = 1 second)
 const load = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -70,6 +70,7 @@ export default function App() {
   const [showAnswer, setShowAnswer] = useState(false)
   const [gotIt, setGotIt] = useState([]) // ids that already scored this round
   const [winH, setWinH] = useState(window.innerHeight)
+  const [awards, setAwards] = useState(null) // null = closed, 0-3 = how many places revealed
 
   // Max players depends on screen height (between 4 and 12)
   const maxPlayers = Math.max(4, Math.min(12, Math.floor((winH - 330) / 46)))
@@ -152,10 +153,33 @@ export default function App() {
       setGotIt([])
     }
   }
+  const podium = [...new Set(people.map((p) => p.score))]
+    .sort((a, b) => b - a)
+    .slice(0, 3)
+    .map((score) => ({
+      score,
+      names: people.filter((p) => p.score === score).map((p) => p.name),
+    }))
+
+  const nextAward = () =>
+    setAwards((a) => Math.min((a ?? 0) + 1, podium.length))
+  useEffect(() => {
+    if (awards === null || awards >= podium.length) return
+    const t = setTimeout(() => setAwards((a) => a + 1), REVEAL_MS)
+    return () => clearTimeout(t)
+  }, [awards, podium.length])
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.tagName === 'INPUT') return
+      if (awards !== null) {
+        if (e.code === 'Space') {
+          e.preventDefault()
+          nextAward()
+        }
+        if (e.key === 'Escape') setAwards(null)
+        return
+      }
       if (e.code === 'Space') {
         e.preventDefault()
         reveal()
@@ -172,7 +196,7 @@ export default function App() {
     <div className="app">
       <Palm />
       <header>
-        <h1>Game Night</h1>
+        <h1>Quiz Night</h1>
         <nav>
           {Object.entries(ACTS).map(([n, a]) => (
             <button
@@ -193,6 +217,9 @@ export default function App() {
             Round {round + 1} of {rounds.length}
           </div>
         )}
+        <button className="mini" onClick={() => setAwards(0)}>
+          🏆 Awards
+        </button>
       </header>
 
       <main>
@@ -322,6 +349,48 @@ export default function App() {
           )}
         </aside>
       </main>
+      {awards !== null && (
+        <div className="awards">
+          <h2>🏆 Top Scores</h2>
+          {podium.length === 0 ? (
+            <p>No scores yet.</p>
+          ) : (
+            <div className="podium">
+              {[1, 0, 2].map((i) => {
+                const place = podium[i]
+                if (!place) return <div key={i} className="step" />
+                const shown = awards >= podium.length - i
+                return (
+                  <div
+                    key={i}
+                    className={`step p${i + 1} ${shown ? 'show' : ''}`}
+                  >
+                    <div className="who">
+                      {shown ? place.names.join(', ') : '?'}
+                    </div>
+                    <div className="pts">
+                      {shown
+                        ? `${place.score} ${place.score === 1 ? 'pt' : 'pts'}`
+                        : ''}
+                    </div>
+                    <div className="block">{['🥇', '🥈', '🥉'][i]}</div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          <div className="awardbtns">
+            <button
+              className="main"
+              onClick={nextAward}
+              disabled={awards >= podium.length}
+            >
+              Reveal next
+            </button>
+            <button onClick={() => setAwards(null)}>Close</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

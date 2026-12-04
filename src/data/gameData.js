@@ -102,9 +102,9 @@ export const act1 = [
     answer: 'Mariel',
     subject: 'Mariel',
     clues: [
-      'images/act1/Mariel-1.jpg',
+      'images/act1/Mariel-1.png',
       'images/act1/Mariel-2.jpg',
-      'images/act1/Mariel-3.jpg',
+      'images/act1/Mariel-3.png',
       'images/act1/Mariel-4.jpg',
     ],
   },
@@ -115,14 +115,14 @@ export const act1 = [
       'images/act1/Allen-5.jpg',
       'images/act1/Allen-6.jpg',
       'images/act1/Allen-7.jpg',
-      'images/act1/Allen-8.jpg',
+      'images/act1/Allen-8.png',
     ],
   },
   {
     answer: 'Kyla',
     subject: 'Kyla',
     clues: [
-      'images/act1/Kyla-1.jpg',
+      'images/act1/Kyla-1.png',
       'images/act1/Kyla-2.jpg',
       'images/act1/Kyla-3.jpg',
       'images/act1/Kyla-4.jpg',
@@ -175,6 +175,12 @@ export const act3 = [
     subject: 'Mariel',
   },
   {
+    image: 'images/act3/NikkiSays2.png',
+    revealImage: 'images/act3/NikkiSays2-full.png',
+    answer: 'Nikki',
+    subject: 'Nikki',
+  },
+  {
     image: 'images/act3/BrianSays.png',
     revealImage: 'images/act3/BrianSays-full.png',
     answer: 'Brian',
@@ -193,9 +199,15 @@ export const act3 = [
     subject: 'Nikki',
   },
   {
-    image: 'images/act3/PiaSays2.png',
-    revealImage: 'images/act3/PiaSays2-full.png',
-    answer: 'Pia',
-    subject: 'Pia',
+    image: 'images/act3/PIaKylaSays.png',
+    revealImage: 'images/act3/PIaKylaSays-full.png',
+    answer: 'Pia,Kyla',
+    subject: 'Pia,Kyla',
+  },
+  {
+    image: 'images/act3/AllenSays.png',
+    revealImage: 'images/act3/AllenSays-full.png',
+    answer: 'Allen',
+    subject: 'Allen',
   },
 ]
